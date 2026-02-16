@@ -8,5 +8,7 @@ namespace Latihan_LKS_Desktop.Client
     {
         public const string Auth = "auth";
         public const string Pegawai = "pegawai";
+        public const string Orders = "orders";
+        public const string Pelanggan = "pelanggan";
     }
 }

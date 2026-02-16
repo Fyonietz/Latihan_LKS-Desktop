@@ -15,7 +15,7 @@ namespace Latihan_LKS_Desktop.Services.Auth
         {
             _http = Client.ApiClient.Instance;
         }
-        public async Task<Logged> Login(Login login)
+        public async Task<Logged?> Login(Login login)
         {
             try
             {
@@ -41,7 +41,7 @@ namespace Latihan_LKS_Desktop.Services.Auth
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
-                return null;
+                throw;
             }
         }
     }

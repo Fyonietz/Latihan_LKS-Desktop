@@ -20,7 +20,7 @@ namespace Latihan_LKS_Desktop.Views.Admin
             InitializeComponent();
             TabMenu();
         }
-        private async Task TabMenu()
+        private async void TabMenu()
         {
             Panel main_panel = new Panel
             {
@@ -37,20 +37,21 @@ namespace Latihan_LKS_Desktop.Views.Admin
                 Padding = new Padding(20),
                 Text="Daftar Pegawai",
             };
-            List_Pegawai.Controls.Add(new ViewAdminListPegawai()
-            {
-                Dock = DockStyle.Fill
-            });
+            var listView = new ViewAdminListPegawai() { Dock = DockStyle.Fill };
+            List_Pegawai.Controls.Add(listView);
             TabPage Kelola_Pegawai = new TabPage
             {
                 Text = "Kelola Pegawai"
             };
-            Kelola_Pegawai.Controls.Add(new ViewAdminKelolaPegawai()
-            {
-                Dock = DockStyle.Fill
-            });
+            var kelolaView = new ViewAdminKelolaPegawai() { Dock = DockStyle.Fill };
+            Kelola_Pegawai.Controls.Add(kelolaView);
+            // subscribe to created event to refresh the list
+            kelolaView.PegawaiCreated += async (s, e) => await listView.LoadData();
             t_control.TabPages.Add(List_Pegawai);
             t_control.TabPages.Add(Kelola_Pegawai);
+
+            // initial load
+            await listView.LoadData();
 
             
         }

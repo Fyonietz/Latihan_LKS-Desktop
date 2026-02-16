@@ -13,6 +13,8 @@ namespace Latihan_LKS_Desktop.Views.Admin
     {
         private readonly AdminPegawaiServices _services = new AdminPegawaiServices();
 
+        public event EventHandler PegawaiCreated;
+
         TextBox Name;
         NumericUpDown Age;
         TextBox Password;
@@ -112,7 +114,10 @@ namespace Latihan_LKS_Desktop.Views.Admin
                     Gender = Gender.SelectedItem.ToString(),
 
                 };
-                var res = _services.Create_Pegawai(pegawai,Password.Text);
+                await _services.Create_Pegawai(pegawai, Password.Text);
+
+                // notify subscribers (e.g. list view) to refresh
+                PegawaiCreated?.Invoke(this, EventArgs.Empty);
             }
             catch(Exception ex)
             {

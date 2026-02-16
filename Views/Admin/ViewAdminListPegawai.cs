@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Latihan_LKS_Desktop.Views.Admin
@@ -54,7 +55,7 @@ namespace Latihan_LKS_Desktop.Views.Admin
 
             this.Controls.Add(list);
         }
-        private async Task LoadData()
+        public async Task LoadData()
         {
             list.DataSource = await _services.Get_Pegawai();
         }

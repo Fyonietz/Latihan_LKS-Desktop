@@ -11,6 +11,8 @@ namespace Latihan_LKS_Desktop
         private BindingList<Login> _login = new BindingList<Login>();
         private BindingSource _loginBinding = new BindingSource();
         Panel main_panel;
+        Panel headerPanel;
+        Panel contentPanel;
         TextBox input_name;
         TextBox input_password;
         public Main()
@@ -20,8 +22,15 @@ namespace Latihan_LKS_Desktop
         }
         private void LoginForm()
         {
-           main_panel= new Panel { Dock = DockStyle.Fill };
-            this.Controls.Add(main_panel);
+            if (main_panel == null)
+            {
+                main_panel = new Panel { Dock = DockStyle.Fill };
+                this.Controls.Add(main_panel);
+            }
+            else
+            {
+                main_panel.Controls.Clear();
+            }
             TableLayoutPanel outer_panel = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -71,36 +80,61 @@ namespace Latihan_LKS_Desktop
                 MessageBox.Show("Please fill in all fields.");
                 return;
             }
-            //Login login = new Login
-            //{
-            //    Name = input_name.Text,
-            //    Password = input_password.Text
-            //};
             Login login = new Login
             {
-                Name = "Admin",
-                Password = "ggmu"
+                Name = input_name.Text,
+                Password = input_password.Text
             };
+            //Login login = new Login
+            //{
+            //    Name = "Admin",
+            //    Password = "ggmu"
+            //};
             _login.Add(login);
             var response = await _authServices.Login(login);
-            switch(response.Role)
+
+            if (response == null)
             {
-                case "Admin":
-                    ShowPage(new ViewAdminMain());
-                    break;
-                case "Pegawai":
-                    ShowPage(new ViewPegawaiMain());
-                    break;
-                default:
-                    ShowPage(new ViewAdminMain());
-                    break;
+                // Login failed or something went wrong
+                LoginForm();
+                return; // stop further processing
+            }
+
+            if (response.Role == "Admin")
+            {
+                ShowPage(new ViewAdminMain());
+            }
+            else if (response.Role == "Pegawai")
+            {
+                ShowPage(new ViewPegawaiMain());
             }
         }
         private void ShowPage(UserControl uc)
         {
+            // Clear current content
             main_panel.Controls.Clear();
+
+            // Create header with Logout button
+            headerPanel = new Panel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(8) };
+            var logout = new Button { Text = "Logout", Width = 80, Height = 28, Dock = DockStyle.Right };
+            logout.Click += Logout_OnClick;
+            headerPanel.Controls.Add(logout);
+
+            // Create content panel and add the requested UserControl
+            contentPanel = new Panel { Dock = DockStyle.Fill };
             uc.Dock = DockStyle.Fill;
-            main_panel.Controls.Add(uc);
+            contentPanel.Controls.Add(uc);
+
+            // Add panels to main_panel: header on top, content fills rest
+            main_panel.Controls.Add(contentPanel);
+            main_panel.Controls.Add(headerPanel);
+        }
+
+        private void Logout_OnClick(object? sender, EventArgs e)
+        {
+            // Clear any session/state and return to login form
+            _login.Clear();
+            LoginForm();
         }
     }
 }
